@@ -206,13 +206,13 @@ describe('card state presentation', () => {
     });
   });
 
-  it('uses a video waiting state for the shared SponsorBlock card', () => {
+  it('uses a video waiting state for the YouTube SponsorBlock card', () => {
     const card: BilibiliCapabilityCard = {
       kind: 'bilibili-capability',
       id: 'system-bilibili-segment-skipping',
       capabilityId: 'segment-skipping',
       title: '绯红空降',
-      description: '双平台 SponsorBlock。',
+      description: 'YouTube SponsorBlock。',
       snapshot: {
         id: 'segment-skipping',
         revision: 1,

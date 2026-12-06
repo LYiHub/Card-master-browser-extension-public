@@ -987,10 +987,7 @@ async function validatePackagedManifestAssets() {
       .replaceAll('*', '.*');
     return new RegExp(`^${expression}$`).test(path);
   };
-  for (const vendorRoot of [
-    'vendor/bilibili/sponsor',
-    'vendor/youtube/sponsor',
-  ]) {
+  for (const vendorRoot of ['vendor/youtube/sponsor']) {
     const sponsorManifest = JSON.parse(
       await readFile(resolve(output, vendorRoot, 'manifest.json'), 'utf8'),
     );
@@ -1268,11 +1265,6 @@ const bundleEntries = [
     'iife',
   ],
   [
-    'src/hosts/extension/bilibili-sponsor-runtime-adapter.ts',
-    'vendor/bilibili/sponsor/runtime-adapter.js',
-    'iife',
-  ],
-  [
     'src/hosts/extension/youtube-sponsor-runtime-adapter.ts',
     'vendor/youtube/sponsor/runtime-adapter.js',
     'iife',
@@ -1359,10 +1351,6 @@ if (extensionTarget !== 'safari') {
   );
 }
 await preparePakkuVendorAssets();
-await prepareSponsorVendorAssets(resolve(output, 'vendor/bilibili/sponsor'), {
-  runtimeId: 'bilibili',
-  sponsorPrefix: 'vendor/bilibili/sponsor',
-});
 await prepareSponsorVendorAssets(resolve(output, 'vendor/youtube/sponsor'), {
   runtimeId: 'youtube',
   sponsorPrefix: 'vendor/youtube/sponsor',
@@ -1370,10 +1358,6 @@ await prepareSponsorVendorAssets(resolve(output, 'vendor/youtube/sponsor'), {
   patchDocument: true,
 });
 await prepareSponsorLocales(resolve(output, '_locales'), [
-  {
-    root: resolve(output, 'vendor/bilibili/sponsor'),
-    prefix: 'sponsor_bilibili_',
-  },
   {
     root: resolve(output, 'vendor/youtube/sponsor'),
     prefix: 'sponsor_youtube_',
@@ -1388,7 +1372,6 @@ if (extensionTarget !== 'safari') {
 await mergeCoreLocales(root, output);
 await Promise.all([
   validateSingleLocaleRoot(resolve(output, '_locales'), APP_LOCALES),
-  validateSingleLocaleRoot(resolve(output, 'vendor/bilibili/sponsor/_locales')),
   validateSingleLocaleRoot(resolve(output, 'vendor/youtube/sponsor/_locales')),
   ...(extensionTarget === 'safari' ? [] : [validateLumnoRuntime()]),
 ]);
@@ -1398,7 +1381,7 @@ await prepareVendorPageLanguages(output);
     resolve(output, 'background.js'),
     'utf8',
   );
-  for (const runtimeId of ['bilibili', 'youtube']) {
+  for (const runtimeId of ['youtube']) {
     const vendorRoot = `vendor/${runtimeId}/sponsor`;
     const sponsorBackground = await readFile(
       resolve(output, vendorRoot, 'js/background.js'),
@@ -1787,7 +1770,7 @@ if (extensionTarget === 'firefox') {
       'The Firefox manifest must use one supported classic background script.',
     );
   }
-  for (const runtimeId of ['bilibili', 'youtube']) {
+  for (const runtimeId of ['youtube']) {
     const sponsorBridgeIndex = backgroundSource.indexOf(
       `/* ${runtimeId} SponsorBlock runtime bridge */`,
     );
@@ -1850,11 +1833,6 @@ if (extensionTarget === 'firefox') {
   }
   const firefoxScripts = packagedManifest.content_scripts ?? [];
   if (
-    !firefoxScripts.some(
-      (entry) =>
-        entry.js?.includes('vendor/bilibili/sponsor/js/document.js') &&
-        entry.world === 'MAIN',
-    ) ||
     !firefoxScripts.some(
       (entry) =>
         entry.js?.includes('vendor/youtube/sponsor/js/document.js') &&
@@ -1937,9 +1915,6 @@ if (extensionTarget === 'safari') {
         'media-speed-proxy.js',
         'safari-main-world-bootstrap.js',
       ]) ||
-    safariScripts.some((entry) =>
-      entry.js?.includes('vendor/bilibili/sponsor/js/document.js'),
-    ) ||
     safariScripts.some((entry) =>
       entry.js?.includes('vendor/youtube/sponsor/js/document.js'),
     ) ||

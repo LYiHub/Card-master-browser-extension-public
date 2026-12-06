@@ -88,18 +88,14 @@ Source:
 - Source: https://github.com/xmcp/pakku.js
 - Retained license: `vendor/bilibili/pakku/LICENSE.txt`
 
-### SponsorBlock Integrations
+### SponsorBlock
 
-- BilibiliSponsorBlock, embedded runtime, GPL-3.0
-  - Source revision `07ddf7c46ba805eec9eefd8213ebb4fb682c1786`
-  - Source: https://github.com/hanydd/BilibiliSponsorBlock
-  - Retained license: `vendor/bilibili/sponsor/LICENSE`
 - SponsorBlock 6.1.7, embedded runtime, GPL-3.0
   - Vendored release revision `0a51a4981045b66007f88ab5e8909777c725ba43`
   - Comparison source revision `6a306a09622170d0f7f733faa3172a58346650bd`
   - Source: https://github.com/ajayyy/SponsorBlock
   - Retained license: `vendor/youtube/sponsor/LICENSE`
-- Both vendored SponsorBlock integrations consolidate identical generated
+- The vendored SponsorBlock integration consolidates identical generated
   bundle-license files by retaining one complete copy and leaving
   bundle-specific pointer files beside each bundle.
 

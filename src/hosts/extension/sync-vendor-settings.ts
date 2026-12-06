@@ -7,7 +7,10 @@ import {
   type SyncPortableAdapter,
 } from '../../sync/projection';
 import type { ExtensionBackgroundApi, ExtensionStorageArea } from './api';
-import { sponsorStorageNamespaceKey } from './sponsor-runtime';
+import {
+  SPONSOR_RUNTIME_IDS,
+  sponsorStorageNamespaceKey,
+} from './sponsor-runtime';
 import type { SponsorRuntimeStorageService } from './sponsor-runtime-storage';
 
 const CAT_KEYS =
@@ -21,7 +24,7 @@ const CAT_LOCAL_KEYS = [
 ];
 // Identity, entitlements, tokens, statistics and the fields owned by the platform card are not vendor preferences.
 const SPONSOR_KEYS =
-  `actuallySubmitKeybind advanceSkipNotice allowScrollingToEdit autoHideInfoButton autoSkipOnMusicVideos barTypes categoryPillUpdate checkTimeDanmakuSkip closeSkipNoticeKeybind colorPalette commentSponsorReplyBlock danmakuOffsetMatchingRegexPattern darkMode defaultCategory downvoteKeybind dynamicAndCommentSponsorRegexPattern dynamicAndCommentSponsorRegexPatternKeywordNumber dynamicAndCommentSponsorWhitelistedChannels dynamicSpaceSponsorBlocker dynamicSponsorBlock dynamicSponsorBlockerDebug dynamicSponsorSelections dynamicSponsorTypes enableAutoSkipDanmakuSkip enableDanmakuSkip enableMenuDanmakuSkip forceChannelCheck fullVideoLabelsOnThumbnailsMode hideDeleteButtonPlayerControls hideInfoButtonPlayerControls hideSkipButtonPlayerControls hideUploadButtonPlayerControls hideVideoPlayerControls hookUpdate invidiousInstances manualSkipOnFullVideo minDuration nextChapterKeybind nextFrameKeybind noticeVisibilityMode previewKeybind previousChapterKeybind previousFrameKeybind prideTheme renderSegmentsAsChapters scrollToEditTimeUpdate serverAddress showCategoryGuidelines showCategoryWithoutPermission showDonationLink showNewFeaturePopups showNewIcon showPortVideoButton showPreviewYoutubeButton showSegmentFailedToFetchWarning showSegmentNameInChapterBar showShortcutPopover showUpcomingNotice showUpsells showZoomToFillError2 skipKeybind skipNonMusicOnlyOnYoutubeMusic skipNoticeDuration skipNoticeDurationBefore skipRules skipToHighlightKeybind startSponsorKeybind submitKeybind testingServer trackDownvotes trackDownvotesInPrivate trackViewCount trackViewCountInPrivate upvoteKeybind useVirtualTime whitelistedChannels`.split(
+  `actuallySubmitKeybind advanceSkipNotice allowScrollingToEdit autoHideInfoButton autoSkipOnMusicVideos barTypes categoryPillUpdate closeSkipNoticeKeybind colorPalette darkMode defaultCategory downvoteKeybind forceChannelCheck fullVideoLabelsOnThumbnailsMode hideDeleteButtonPlayerControls hideInfoButtonPlayerControls hideSkipButtonPlayerControls hideUploadButtonPlayerControls hideVideoPlayerControls hookUpdate invidiousInstances manualSkipOnFullVideo minDuration nextChapterKeybind nextFrameKeybind noticeVisibilityMode previewKeybind previousChapterKeybind previousFrameKeybind prideTheme renderSegmentsAsChapters scrollToEditTimeUpdate serverAddress showCategoryGuidelines showCategoryWithoutPermission showDonationLink showNewFeaturePopups showNewIcon showPreviewYoutubeButton showSegmentFailedToFetchWarning showSegmentNameInChapterBar showShortcutPopover showUpcomingNotice showUpsells showZoomToFillError2 skipKeybind skipNonMusicOnlyOnYoutubeMusic skipNoticeDuration skipNoticeDurationBefore skipRules skipToHighlightKeybind startSponsorKeybind submitKeybind testingServer trackDownvotes trackDownvotesInPrivate trackViewCount trackViewCountInPrivate upvoteKeybind useVirtualTime whitelistedChannels`.split(
     ' ',
   );
 
@@ -116,42 +119,38 @@ export function vendorSyncSettings(
       catLocal,
       async () => api.storage.local,
     ),
-    ...(['bilibili', 'youtube'] as const).map(
-      (runtimeId): SyncPortableAdapter => {
-        const read = async () =>
-          select(
-            (await sponsor.request(runtimeId, 'sync', 'get', null)) as Record<
-              string,
-              unknown
-            >,
-            SPONSOR_KEYS,
+    ...SPONSOR_RUNTIME_IDS.map((runtimeId): SyncPortableAdapter => {
+      const read = async () =>
+        select(
+          (await sponsor.request(runtimeId, 'sync', 'get', null)) as Record<
+            string,
+            unknown
+          >,
+          SPONSOR_KEYS,
+        );
+      return {
+        key: `sponsor-${runtimeId}`,
+        name: t('cm_sync_vendor_settings_name_1', ['YouTube']),
+        read,
+        validate: (value) => validateVendor(value, SPONSOR_KEYS),
+        apply: async (value, expected) => {
+          validateVendor(value, SPONSOR_KEYS);
+          assertUnchanged(await read(), expected);
+          await sponsor.set(
+            runtimeId,
+            'sync',
+            value as Record<string, unknown>,
           );
-        return {
-          key: `sponsor-${runtimeId}`,
-          name: t('cm_sync_vendor_settings_name_1', [
-            String(runtimeId === 'bilibili' ? 'B 站' : 'YouTube'),
-          ]),
-          read,
-          validate: (value) => validateVendor(value, SPONSOR_KEYS),
-          apply: async (value, expected) => {
-            validateVendor(value, SPONSOR_KEYS);
-            assertUnchanged(await read(), expected);
-            await sponsor.set(
-              runtimeId,
-              'sync',
-              value as Record<string, unknown>,
-            );
-            await sponsor.request(
-              runtimeId,
-              'sync',
-              'remove',
-              SPONSOR_KEYS.filter((key) => !Object.hasOwn(value, key)),
-            );
-            return true;
-          },
-        };
-      },
-    ),
+          await sponsor.request(
+            runtimeId,
+            'sync',
+            'remove',
+            SPONSOR_KEYS.filter((key) => !Object.hasOwn(value, key)),
+          );
+          return true;
+        },
+      };
+    }),
   ];
 }
 
@@ -166,10 +165,8 @@ export async function takeVendorStorageOwnership(api: ExtensionBackgroundApi) {
   const keys = Object.keys(source).filter(
     (key) =>
       key.startsWith('card-master.cat-catch.') ||
-      ['bilibili', 'youtube'].some(
-        (id) =>
-          key ===
-          sponsorStorageNamespaceKey(id as 'bilibili' | 'youtube', 'sync'),
+      SPONSOR_RUNTIME_IDS.some(
+        (id) => key === sponsorStorageNamespaceKey(id, 'sync'),
       ),
   );
   const local = await api.storage.local.get(keys);

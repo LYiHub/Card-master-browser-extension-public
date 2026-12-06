@@ -77,10 +77,7 @@ describe('product terminology', () => {
     ) as { default_locale?: string };
     expect(manifest.default_locale).toBe('zh_CN');
 
-    for (const localeRoot of [
-      join(ROOT, 'vendor/bilibili/sponsor/_locales'),
-      join(ROOT, 'vendor/youtube/sponsor/_locales'),
-    ]) {
+    for (const localeRoot of [join(ROOT, 'vendor/youtube/sponsor/_locales')]) {
       const locales: string[] = [];
       for (const entry of await readdir(localeRoot, { withFileTypes: true })) {
         if (!entry.isDirectory()) continue;
@@ -94,7 +91,6 @@ describe('product terminology', () => {
     }
 
     for (const vendorManifest of [
-      join(ROOT, 'vendor/bilibili/sponsor/manifest.json'),
       join(ROOT, 'vendor/youtube/sponsor/manifest.json'),
     ]) {
       const vendor = JSON.parse(await readFile(vendorManifest, 'utf8')) as {

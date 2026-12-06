@@ -9,6 +9,8 @@ rules = ["gcp-api-key"]
 paths = ['''^vendor/youtube/sponsor/js/(content|options|popup)\.js$''']
 
 [[allowlists]]
-description = "Minified BilibiliSponsorBlock key iteration false positives"
+description = "Historical minified vendor key iteration false positives"
+condition = "AND"
 rules = ["generic-api-key"]
-paths = ['''^vendor/bilibili/sponsor/js/(options|popup)\.js$''']
+commits = ["7c7d6948914b586b0d45eb28fe9a8a08380fa9db"]
+paths = ['''^vendor/.*/js/(options|popup)\.js$''']

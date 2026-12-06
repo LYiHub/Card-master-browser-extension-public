@@ -1002,7 +1002,7 @@ function SystemCardDetail({
 
   if (isBilibiliCapabilityCard(card)) {
     const definition = bilibiliCapabilityDefinition(card.capabilityId);
-    const crossPlatform = definition.platforms.length > 1;
+    const youtubeCapability = definition.platforms.includes('youtube');
     return (
       <>
         {managementActions}
@@ -1017,13 +1017,13 @@ function SystemCardDetail({
         <UiNotice
           icon={<WandSparkles size={18} aria-hidden="true" />}
           title={
-            crossPlatform
+            youtubeCapability
               ? t('cm_global_library_workbench_text_77')
               : t('cm_global_library_workbench_text_78')
           }
         >
           <p>
-            {crossPlatform
+            {youtubeCapability
               ? t('cm_global_library_workbench_text_79')
               : t('cm_global_library_workbench_text_80')}
           </p>

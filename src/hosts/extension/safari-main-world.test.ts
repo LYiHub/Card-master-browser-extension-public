@@ -9,20 +9,15 @@ describe('Safari main-world scripts', () => {
     ]);
   });
 
-  it('adds Bilibili frame scripts without duplicating top-frame scripts', () => {
+  it('adds Bilibili top-frame recommendation proxy only on top frames', () => {
     expect(
       safariMainWorldScripts('https://www.bilibili.com/video/BV1xx', false),
-    ).toEqual([
-      'theme-proxy.js',
-      'media-speed-proxy.js',
-      'vendor/bilibili/sponsor/js/document.js',
-    ]);
+    ).toEqual(['theme-proxy.js', 'media-speed-proxy.js']);
     expect(
       safariMainWorldScripts('https://www.bilibili.com/video/BV1xx', true),
     ).toEqual([
       'theme-proxy.js',
       'media-speed-proxy.js',
-      'vendor/bilibili/sponsor/js/document.js',
       'bilibili-recommendation-proxy.js',
     ]);
   });

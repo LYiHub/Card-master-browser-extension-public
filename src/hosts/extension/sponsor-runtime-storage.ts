@@ -2,6 +2,7 @@ import { SYNC_OWNER_KEY } from '../../sync/model';
 import type { ExtensionBackgroundApi, ExtensionStorageArea } from './api';
 import {
   isSponsorStorageRequest,
+  SPONSOR_RUNTIME_IDS,
   SPONSOR_STORAGE_CHANGED,
   type SponsorRuntimeId,
   type SponsorStorageAreaName,
@@ -169,7 +170,7 @@ export class SponsorRuntimeStorageService {
   reset(runtimeId?: SponsorRuntimeId) {
     const runtimeIds: readonly SponsorRuntimeId[] = runtimeId
       ? [runtimeId]
-      : ['bilibili', 'youtube'];
+      : SPONSOR_RUNTIME_IDS;
     return Promise.all(
       runtimeIds.flatMap((id) =>
         (['sync', 'local'] as const).map((areaName) =>

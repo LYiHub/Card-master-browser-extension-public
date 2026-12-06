@@ -44,23 +44,19 @@ function harness() {
 }
 
 describe('Sponsor runtime storage', () => {
-  it('isolates Bilibili and YouTube values in each storage area', async () => {
+  it('isolates sync and local values under the YouTube namespace', async () => {
     const test = harness();
 
-    await test.service.set('bilibili', 'sync', { userID: 'bili-user' });
     await test.service.set('youtube', 'sync', { userID: 'youtube-user' });
     await test.service.set('youtube', 'local', { skipCount: 3 });
 
     await expect(
-      test.service.request('bilibili', 'sync', 'get', 'userID'),
-    ).resolves.toEqual({ userID: 'bili-user' });
-    await expect(
       test.service.request('youtube', 'sync', 'get', 'userID'),
     ).resolves.toEqual({ userID: 'youtube-user' });
+    await expect(
+      test.service.request('youtube', 'local', 'get', 'skipCount'),
+    ).resolves.toEqual({ skipCount: 3 });
     expect(test.sync.values).toEqual({
-      [sponsorStorageNamespaceKey('bilibili', 'sync')]: {
-        userID: 'bili-user',
-      },
       [sponsorStorageNamespaceKey('youtube', 'sync')]: {
         userID: 'youtube-user',
       },
@@ -70,17 +66,16 @@ describe('Sponsor runtime storage', () => {
     });
   });
 
-  it('emits scoped changes and resets only the requested runtime', async () => {
+  it('emits scoped changes when resetting the runtime', async () => {
     const test = harness();
-    await test.service.set('bilibili', 'sync', { enabled: true });
     await test.service.set('youtube', 'sync', { enabled: true });
 
-    await test.service.reset('bilibili');
+    await test.service.reset('youtube');
 
     expect(test.sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         type: SPONSOR_STORAGE_CHANGED,
-        runtimeId: 'bilibili',
+        runtimeId: 'youtube',
         areaName: 'sync',
         changes: {
           enabled: { oldValue: true },
@@ -88,11 +83,8 @@ describe('Sponsor runtime storage', () => {
       }),
     );
     await expect(
-      test.service.request('bilibili', 'sync', 'get', null),
-    ).resolves.toEqual({});
-    await expect(
       test.service.request('youtube', 'sync', 'get', null),
-    ).resolves.toEqual({ enabled: true });
+    ).resolves.toEqual({});
   });
 
   it('rejects storage bridge requests from foreign extensions', () => {

@@ -58,12 +58,6 @@ describe('Sponsor runtime adapter', () => {
     });
 
     installSponsorRuntimeAdapter({
-      runtimeId: 'bilibili',
-      assetRoot: 'vendor/bilibili/sponsor',
-      localePrefix: 'sponsor_bilibili_',
-      pageHosts: ['bilibili.com'],
-    });
-    installSponsorRuntimeAdapter({
       runtimeId: 'youtube',
       assetRoot: 'vendor/youtube/sponsor',
       localePrefix: 'sponsor_youtube_',
@@ -85,10 +79,19 @@ describe('Sponsor runtime adapter', () => {
         >;
       }
     ).__cardMasterSponsorRuntimes;
-    const bilibiliListener = vi.fn();
     const youtubeListener = vi.fn();
-    runtimes.bilibili.runtime.onMessage.addListener(bilibiliListener);
     runtimes.youtube.runtime.onMessage.addListener(youtubeListener);
+
+    onMessage.dispatch(
+      {
+        type: SPONSOR_RUNTIME_MESSAGE,
+        runtimeId: 'unknown',
+        payload: { message: 'refreshSegments' },
+      },
+      {},
+      vi.fn(),
+    );
+    expect(youtubeListener).not.toHaveBeenCalled();
 
     onMessage.dispatch(
       {
@@ -105,7 +108,6 @@ describe('Sponsor runtime adapter', () => {
       {},
       expect.any(Function),
     );
-    expect(bilibiliListener).not.toHaveBeenCalled();
 
     runtimes.youtube.runtime.sendTabMessage(17, {
       message: 'refreshSegments',
@@ -230,7 +232,7 @@ describe('Sponsor runtime adapter', () => {
 
     onMessage.dispatch({
       type: SPONSOR_STORAGE_CHANGED,
-      runtimeId: 'bilibili',
+      runtimeId: 'youtube',
       areaName: 'sync',
       changes: {},
     });
@@ -242,7 +244,7 @@ describe('Sponsor runtime adapter', () => {
     const onMessage = eventHarness();
     vi.stubGlobal('location', {
       protocol: 'https:',
-      hostname: 'www.bilibili.com',
+      hostname: 'www.youtube.com',
     });
     vi.stubGlobal('chrome', {
       runtime: {
@@ -267,10 +269,10 @@ describe('Sponsor runtime adapter', () => {
     });
 
     installSponsorRuntimeAdapter({
-      runtimeId: 'bilibili',
-      assetRoot: 'vendor/bilibili/sponsor',
-      localePrefix: 'sponsor_bilibili_',
-      pageHosts: ['bilibili.com'],
+      runtimeId: 'youtube',
+      assetRoot: 'vendor/youtube/sponsor',
+      localePrefix: 'sponsor_youtube_',
+      pageHosts: ['youtube.com'],
     });
 
     const runtime = (
@@ -280,7 +282,7 @@ describe('Sponsor runtime adapter', () => {
           { runtime: typeof chrome.runtime }
         >;
       }
-    ).__cardMasterSponsorRuntimes.bilibili;
+    ).__cardMasterSponsorRuntimes.youtube;
     const listener = vi.fn();
     runtime.runtime.onMessage.addListener(listener);
     const sendResponse = vi.fn();
@@ -350,10 +352,10 @@ describe('Sponsor runtime adapter', () => {
     });
 
     const deactivate = installSponsorRuntimeAdapter({
-      runtimeId: 'bilibili',
-      assetRoot: 'vendor/bilibili/sponsor',
-      localePrefix: 'sponsor_bilibili_',
-      pageHosts: ['bilibili.com'],
+      runtimeId: 'youtube',
+      assetRoot: 'vendor/youtube/sponsor',
+      localePrefix: 'sponsor_youtube_',
+      pageHosts: ['youtube.com'],
     });
     invalidated = true;
 

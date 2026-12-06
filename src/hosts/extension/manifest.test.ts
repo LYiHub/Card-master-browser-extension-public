@@ -13,7 +13,7 @@ describe('跨浏览器扩展清单', () => {
   it('保持统一的产品身份与能力描述', () => {
     expect(commonManifest.name).toBe('__MSG_cm_extension_name__');
     expect(commonManifest.short_name).toBe('__MSG_cm_extension_name__');
-    expect(commonManifest.version).toBe('0.3.5');
+    expect(commonManifest.version).toBe('0.3.6');
     expect(commonManifest.description).toBe('__MSG_cm_extension_description__');
     expect(commonManifest.default_locale).toBe('zh_CN');
     expect(commonManifest.chrome_url_overrides).toEqual({
@@ -158,9 +158,6 @@ describe('跨浏览器扩展清单', () => {
     expect(safariManifest.content_scripts).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          js: ['vendor/bilibili/sponsor/js/document.js'],
-        }),
-        expect.objectContaining({
           js: ['vendor/youtube/sponsor/js/document.js'],
         }),
       ]),
@@ -174,11 +171,6 @@ describe('跨浏览器扩展清单', () => {
         ['bilibili-capability-content.js'],
         ['vendor/bilibili/pakku/generated/xhr_hook.js'],
         ['vendor/bilibili/pakku/generated/content_script.js'],
-        [
-          'vendor/bilibili/sponsor/runtime-adapter.js',
-          'vendor/bilibili/sponsor/js/content.js',
-        ],
-        ['vendor/bilibili/sponsor/js/document.js'],
         [
           'vendor/youtube/sponsor/runtime-adapter.js',
           'vendor/youtube/sponsor/js/content.js',
@@ -228,13 +220,21 @@ describe('跨浏览器扩展清单', () => {
     expect(safariManifest.web_accessible_resources[0]?.resources).not.toContain(
       'assistant-speech-worklet.js',
     );
-    expect(
-      commonManifest.content_scripts
-        .filter((entry) =>
-          entry.js.includes('vendor/bilibili/sponsor/js/content.js'),
-        )
-        .flatMap((entry) => entry.matches),
-    ).not.toContain('https://*.bilibili.com/*');
+    for (const manifest of [commonManifest, safariManifest]) {
+      const sponsorScripts = manifest.content_scripts.filter((entry) =>
+        entry.js.some((file) => file.includes('/sponsor/')),
+      );
+      expect(
+        sponsorScripts.every((entry) =>
+          entry.js.every((file) => file.startsWith('vendor/youtube/sponsor/')),
+        ),
+      ).toBe(true);
+      expect(
+        sponsorScripts
+          .flatMap((entry) => entry.matches)
+          .every((pattern) => pattern.includes('youtube')),
+      ).toBe(true);
+    }
     expect(
       commonManifest.content_scripts.some(
         (entry) => 'exclude_matches' in entry,

@@ -1,4 +1,4 @@
-export const SPONSOR_RUNTIME_IDS = ['bilibili', 'youtube'] as const;
+export const SPONSOR_RUNTIME_IDS = ['youtube'] as const;
 
 export type SponsorRuntimeId = (typeof SPONSOR_RUNTIME_IDS)[number];
 export type SponsorStorageAreaName = 'local' | 'sync';

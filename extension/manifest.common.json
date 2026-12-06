@@ -1,7 +1,7 @@
 {
   "name": "__MSG_cm_extension_name__",
   "short_name": "__MSG_cm_extension_name__",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "__MSG_cm_extension_description__",
   "default_locale": "zh_CN",
   "host_permissions": ["<all_urls>"],
@@ -107,55 +107,6 @@
       "css": ["vendor/bilibili/pakku/generated/injected.css"],
       "run_at": "document_start",
       "all_frames": false
-    },
-    {
-      "matches": [
-        "https://www.bilibili.com/video/*",
-        "https://www.bilibili.com/bangumi/*",
-        "https://www.bilibili.com/list/*",
-        "https://www.bilibili.com/watchlater*",
-        "https://www.bilibili.com/medialist/*",
-        "https://www.bilibili.com/blackboard/newplayer.html",
-        "https://m.bilibili.com/video/*",
-        "https://m.bilibili.com/bangumi/*",
-        "https://m.bilibili.com/list/*",
-        "https://m.bilibili.com/watchlater*",
-        "https://m.bilibili.com/medialist/*",
-        "https://player.bilibili.com/*"
-      ],
-      "exclude_matches": ["https://live.bilibili.com/*"],
-      "js": [
-        "vendor/bilibili/sponsor/runtime-adapter.js",
-        "vendor/bilibili/sponsor/js/content.js"
-      ],
-      "css": [
-        "vendor/bilibili/sponsor/content.css",
-        "vendor/bilibili/sponsor/shared.css",
-        "vendor/bilibili/sponsor/integration.css"
-      ],
-      "run_at": "document_start",
-      "all_frames": true
-    },
-    {
-      "matches": [
-        "https://www.bilibili.com/video/*",
-        "https://www.bilibili.com/bangumi/*",
-        "https://www.bilibili.com/list/*",
-        "https://www.bilibili.com/watchlater*",
-        "https://www.bilibili.com/medialist/*",
-        "https://www.bilibili.com/blackboard/newplayer.html",
-        "https://m.bilibili.com/video/*",
-        "https://m.bilibili.com/bangumi/*",
-        "https://m.bilibili.com/list/*",
-        "https://m.bilibili.com/watchlater*",
-        "https://m.bilibili.com/medialist/*",
-        "https://player.bilibili.com/*"
-      ],
-      "exclude_matches": ["https://live.bilibili.com/*"],
-      "js": ["vendor/bilibili/sponsor/js/document.js"],
-      "run_at": "document_start",
-      "all_frames": true,
-      "world": "MAIN"
     },
     {
       "matches": [
@@ -326,14 +277,6 @@
         "project-assets/*",
         "vendor/bilibili/pakku/generated/*",
         "vendor/bilibili/pakku/assets/*",
-        "vendor/bilibili/sponsor/icons/*",
-        "vendor/bilibili/sponsor/js/*",
-        "vendor/bilibili/sponsor/*.css",
-        "vendor/bilibili/sponsor/*.html",
-        "vendor/bilibili/sponsor/options/*",
-        "vendor/bilibili/sponsor/help/*",
-        "vendor/bilibili/sponsor/permissions/*",
-        "vendor/bilibili/sponsor/res/*",
         "vendor/youtube/sponsor/icons/*",
         "vendor/youtube/sponsor/js/*",
         "vendor/youtube/sponsor/libs/*",

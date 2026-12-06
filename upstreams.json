@@ -155,18 +155,6 @@
       ]
     },
     {
-      "id": "bilibili-sponsorblock",
-      "source": "https://github.com/hanydd/BilibiliSponsorBlock",
-      "integration": "embedded-runtime",
-      "pin": "07ddf7c46ba805eec9eefd8213ebb4fb682c1786",
-      "updateChannel": "git:master",
-      "license": "GPL-3.0",
-      "localTargets": [
-        "vendor/bilibili/sponsor",
-        "src/hosts/extension/bilibili-capability-service.ts"
-      ]
-    },
-    {
       "id": "sponsorblock",
       "source": "https://github.com/ajayyy/SponsorBlock",
       "integration": "embedded-runtime",

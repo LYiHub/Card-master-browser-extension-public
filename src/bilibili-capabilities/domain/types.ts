@@ -14,7 +14,8 @@ export type BilibiliRecommendationMode =
   | 'mixed'
   | 'native';
 export type BilibiliSegmentPolicy = 'disabled' | 'overlay' | 'manual' | 'auto';
-export type SponsorPlatform = 'bilibili' | 'youtube';
+export type CapabilityPlatform = 'bilibili' | 'youtube';
+export type SponsorPlatform = 'youtube';
 
 export type BilibiliRecommendationSettings = {
   mode: BilibiliRecommendationMode;
@@ -53,9 +54,6 @@ export type BilibiliSegmentSkippingSettings = {
   audioNotification: boolean;
   showNotice: boolean;
   showTimeWithSkips: boolean;
-  skipOnSeek: boolean;
-  dynamicSponsorBlock: boolean;
-  commentSponsorBlock: boolean;
 };
 
 export type BilibiliCapabilitySettingsMap = {
@@ -157,7 +155,9 @@ export function isBilibiliPage(url: string) {
   }
 }
 
-export function capabilityPlatformForPage(url: string): SponsorPlatform | null {
+export function capabilityPlatformForPage(
+  url: string,
+): CapabilityPlatform | null {
   try {
     const hostname = new URL(url).hostname.toLowerCase();
     if (hostname === 'bilibili.com' || hostname.endsWith('.bilibili.com')) {
@@ -201,7 +201,6 @@ export function bilibiliVideoPage(url: string) {
 export function sponsorPlatformForPage(url: string): SponsorPlatform | null {
   try {
     const parsed = new URL(url);
-    if (bilibiliVideoPage(parsed.href)) return 'bilibili';
     const hostname = parsed.hostname.toLowerCase();
     if (hostname === 'www.youtube-nocookie.com') {
       return /^\/embed\/[^/]+/.test(parsed.pathname) ? 'youtube' : null;
@@ -346,10 +345,7 @@ function segmentSettings(
     segmentPolicy(value.musicOfftopic) &&
     typeof value.audioNotification === 'boolean' &&
     typeof value.showNotice === 'boolean' &&
-    typeof value.showTimeWithSkips === 'boolean' &&
-    typeof value.skipOnSeek === 'boolean' &&
-    typeof value.dynamicSponsorBlock === 'boolean' &&
-    typeof value.commentSponsorBlock === 'boolean'
+    typeof value.showTimeWithSkips === 'boolean'
   );
 }
 
@@ -428,9 +424,6 @@ export function defaultBilibiliCapabilitiesState(): BilibiliCapabilitiesState {
           audioNotification: false,
           showNotice: true,
           showTimeWithSkips: true,
-          skipOnSeek: true,
-          dynamicSponsorBlock: true,
-          commentSponsorBlock: false,
         },
       },
     },
@@ -448,7 +441,26 @@ export function normalizeBilibiliCapabilitiesState(
   for (const id of BILIBILI_CAPABILITY_IDS) {
     const candidate = value.capabilities[id];
     if (isBilibiliCapabilityState(candidate) && candidate.id === id) {
-      capabilities[id] = candidate as never;
+      capabilities[id] =
+        candidate.id === 'segment-skipping'
+          ? ({
+              id: 'segment-skipping',
+              enabled: candidate.enabled,
+              settings: {
+                sponsor: candidate.settings.sponsor,
+                selfPromotion: candidate.settings.selfPromotion,
+                interaction: candidate.settings.interaction,
+                intro: candidate.settings.intro,
+                outro: candidate.settings.outro,
+                preview: candidate.settings.preview,
+                filler: candidate.settings.filler,
+                musicOfftopic: candidate.settings.musicOfftopic,
+                audioNotification: candidate.settings.audioNotification,
+                showNotice: candidate.settings.showNotice,
+                showTimeWithSkips: candidate.settings.showTimeWithSkips,
+              },
+            } as never)
+          : (candidate as never);
     }
   }
   return {

@@ -8,8 +8,6 @@ import {
   injectSponsorStorageAdapter,
   patchPakkuContentRuntime,
   patchSponsorBackgroundRuntime,
-  patchSponsorContentRuntime,
-  patchSponsorDocumentRuntime,
   patchYouTubeSponsorContentRuntime,
   patchYouTubeSponsorDocumentRuntime,
   prepareSponsorLocales,
@@ -20,7 +18,6 @@ import {
   rewriteSponsorStorageAccess,
 } from './bilibili-vendor.mjs';
 
-const sponsorRoot = resolve('vendor/bilibili/sponsor/js');
 const temporaryDirectories = [];
 
 afterEach(async () => {
@@ -31,59 +28,7 @@ afterEach(async () => {
   );
 });
 
-describe('Bilibili vendor integration', () => {
-  it('disables the CSP-sensitive inline injector and guards missing shadow roots', async () => {
-    const source = await readFile(resolve(sponsorRoot, 'content.js'), 'utf8');
-    const patched = patchSponsorContentRuntime(source);
-
-    expect(patched).toContain('t.injectScript=function(){}');
-    expect(patched).not.toContain(
-      't.id="sponsorblock-document-script",t.innerHTML=e',
-    );
-    expect(patched).toContain(
-      'n&&(n.appendChild(Object.assign(document.createElement("link")',
-    );
-    expect(patched).toContain(
-      'c.PageType.Channel===(0,l.getPageType)()&&!/^\\/\\d+\\/dynamic',
-    );
-    expect(patched).toContain('o.addedNodes[0]instanceof Element');
-    expect(patched).not.toContain(
-      'const e=o.addedNodes[0].querySelector(".bili-dyn-item"),t=e.__vue__;',
-    );
-    expect(patched).toContain(
-      '"space.bilibili.com"===window.location.hostname&&/^\\/\\d+\\/dynamic',
-    );
-    expect(patched).not.toContain('等待查找category tooltip 挂载点时超时');
-    expect(patched).toContain(
-      'queueMicrotask(()=>o("fallback: readyState already complete"))',
-    );
-    expect(patched).not.toContain(
-      'fallback: readyState already complete after 30000ms',
-    );
-    expect(patched).toContain(
-      '(document.querySelector("#danmukuBox")||document.querySelector(".bpx-player-container")||document.body||document.documentElement).prepend(e)',
-    );
-    expect(patched).not.toContain(
-      'document.querySelector("#danmukuBox").prepend(e)',
-    );
-  });
-
-  it('preserves SponsorBlock button visibility and constrains embedded popups', async () => {
-    const integrationCss = await readFile(
-      resolve('vendor/bilibili/sponsor/integration.css'),
-      'utf8',
-    );
-    const contentCss = await readFile(
-      resolve('vendor/bilibili/sponsor/content.css'),
-      'utf8',
-    );
-
-    expect(integrationCss).toContain('display: inline-grid;');
-    expect(integrationCss).not.toContain('display: inline-grid !important');
-    expect(contentCss).toContain('#sponsorBlockPopupContainer iframe');
-    expect(contentCss).toContain('width: 100%;');
-  });
-
+describe('Video vendor integration', () => {
   it('scopes YouTube content and cleans every attached listener', async () => {
     const source = await readFile(
       resolve('vendor/youtube/sponsor/js/content.js'),
@@ -121,22 +66,6 @@ describe('Bilibili vendor integration', () => {
     expect(patched).not.toContain('clearInterval(e))},1)');
   });
 
-  it('ignores non-element dynamic mutations instead of dereferencing them', async () => {
-    const source = await readFile(resolve(sponsorRoot, 'document.js'), 'utf8');
-    const patched = patchSponsorDocumentRuntime(source);
-
-    expect(patched).toContain('o.addedNodes[0]instanceof Element');
-    expect(patched).not.toContain(
-      'const e=o.addedNodes[0].querySelector(".bili-dyn-item"),t=e.__vue__;',
-    );
-    expect(patched).toContain(
-      '"space.bilibili.com"===window.location.hostname&&/^\\/\\d+\\/dynamic',
-    );
-    expect(patched).not.toContain(
-      'window.location.href.includes("space.bilibili.com")',
-    );
-  });
-
   it('stops the stale pakku startup request after extension reload', async () => {
     const source = await readFile(
       resolve('vendor/bilibili/pakku/generated/content_script.js'),
@@ -156,19 +85,6 @@ describe('Bilibili vendor integration', () => {
     );
     expect(patched.startsWith('(()=>{\n')).toBe(true);
     expect(patched.endsWith('\n})();\n')).toBe(true);
-  });
-
-  it('keeps install identity setup without opening the upstream help page', async () => {
-    const source = await readFile(
-      resolve(sponsorRoot, 'background.js'),
-      'utf8',
-    );
-    const patched = patchSponsorBackgroundRuntime(source);
-
-    expect(patched).not.toContain('chrome.runtime.getURL("/help/index.html")');
-    expect(patched).toContain('generateUserID');
-    expect(patched).toContain('alreadyInstalled');
-    expect(patched).toContain('chrome.runtime.getURL("help/index.html")');
   });
 
   it('guards YouTube background script injection and silences restricted URL warnings', async () => {
@@ -193,10 +109,10 @@ describe('Bilibili vendor integration', () => {
     );
 
     expect(rewritten.source).toContain(
-      'chrome.runtime.getURL("vendor/bilibili/sponsor/icons/a.svg")',
+      'chrome.runtime.getURL("vendor/youtube/sponsor/icons/a.svg")',
     );
     expect(rewritten.source).toContain(
-      'chrome.runtime.getURL("vendor/bilibili/sponsor/icons/b.svg")',
+      'chrome.runtime.getURL("vendor/youtube/sponsor/icons/b.svg")',
     );
   });
 
@@ -206,7 +122,7 @@ describe('Bilibili vendor integration', () => {
     );
 
     expect(rewritten).toBe(
-      'globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL("icons/close.png");globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL(value)',
+      'globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL("icons/close.png");globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL(value)',
     );
   });
 
@@ -222,16 +138,16 @@ describe('Bilibili vendor integration', () => {
 
     expect(directAssets.replacementCount).toBe(2);
     expect(rewritten).toContain(
-      'globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL("vendor/bilibili/sponsor/icons/import.svg")',
+      'globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL("vendor/youtube/sponsor/icons/import.svg")',
     );
     expect(rewritten).toContain(
-      'globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL("vendor/bilibili/sponsor/icons/close.png")',
+      'globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL("vendor/youtube/sponsor/icons/close.png")',
     );
     expect(rewritten).toContain(
-      'globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL("vendor/bilibili/sponsor/icons/thumbs_up.svg")',
+      'globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL("vendor/youtube/sponsor/icons/thumbs_up.svg")',
     );
     expect(rewritten).not.toContain(
-      'getURL(globalThis.__cardMasterSponsorRuntimes.bilibili.runtime.getURL',
+      'getURL(globalThis.__cardMasterSponsorRuntimes.youtube.runtime.getURL',
     );
   });
 
@@ -241,7 +157,7 @@ describe('Bilibili vendor integration', () => {
     );
 
     expect(rewritten).toBe(
-      'globalThis.__cardMasterSponsorRuntimes.bilibili.storage.local.get(null);globalThis.__cardMasterSponsorRuntimes.bilibili.storage.onChanged.addListener(fn)',
+      'globalThis.__cardMasterSponsorRuntimes.youtube.storage.local.get(null);globalThis.__cardMasterSponsorRuntimes.youtube.storage.onChanged.addListener(fn)',
     );
   });
 
@@ -309,31 +225,20 @@ describe('Bilibili vendor integration', () => {
     );
   });
 
-  it('merges the two zh_CN vendor locales under independent prefixes', async () => {
+  it('merges the zh_CN vendor locale under its namespace prefix', async () => {
     const root = await mkdtemp(
       resolve(tmpdir(), 'card-master-sponsor-locales-'),
     );
     temporaryDirectories.push(root);
-    const bilibili = resolve(root, 'bilibili');
     const youtube = resolve(root, 'youtube');
     const output = resolve(root, 'output');
-    await Promise.all([
-      mkdir(resolve(bilibili, '_locales', 'zh_CN'), { recursive: true }),
-      mkdir(resolve(youtube, '_locales', 'zh_CN'), { recursive: true }),
-    ]);
-    await Promise.all([
-      writeFile(
-        resolve(bilibili, '_locales', 'zh_CN', 'messages.json'),
-        JSON.stringify({ Loading: { message: '哔哩哔哩加载中' } }),
-      ),
-      writeFile(
-        resolve(youtube, '_locales', 'zh_CN', 'messages.json'),
-        JSON.stringify({ Loading: { message: 'YouTube 加载中' } }),
-      ),
-    ]);
+    await mkdir(resolve(youtube, '_locales', 'zh_CN'), { recursive: true });
+    await writeFile(
+      resolve(youtube, '_locales', 'zh_CN', 'messages.json'),
+      JSON.stringify({ Loading: { message: 'YouTube 加载中' } }),
+    );
 
     await prepareSponsorLocales(output, [
-      { root: bilibili, prefix: 'sponsor_bilibili_' },
       { root: youtube, prefix: 'sponsor_youtube_' },
     ]);
 
@@ -342,7 +247,6 @@ describe('Bilibili vendor integration', () => {
         await readFile(resolve(output, 'zh_CN', 'messages.json'), 'utf8'),
       ),
     ).toEqual({
-      sponsor_bilibili_Loading: { message: '哔哩哔哩加载中' },
       sponsor_youtube_Loading: { message: 'YouTube 加载中' },
     });
   });

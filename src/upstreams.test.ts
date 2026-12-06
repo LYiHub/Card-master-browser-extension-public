@@ -48,7 +48,6 @@ describe('upstream manifest', () => {
         'scriptcat',
         'tabulabili',
         'pakku',
-        'bilibili-sponsorblock',
         'sponsorblock',
         'bilikit',
         'bilibili-favorites-fix',

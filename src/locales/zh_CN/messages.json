@@ -1907,7 +1907,7 @@
     "description": "src/features/global-library/GlobalLibraryWorkbench.tsx；text"
   },
   "cm_global_library_workbench_text_77": {
-    "message": "双平台 SponsorBlock 卡牌",
+    "message": "YouTube SponsorBlock 卡牌",
     "description": "src/features/global-library/GlobalLibraryWorkbench.tsx；text"
   },
   "cm_global_library_workbench_text_78": {
@@ -1915,7 +1915,7 @@
     "description": "src/features/global-library/GlobalLibraryWorkbench.tsx；text"
   },
   "cm_global_library_workbench_text_79": {
-    "message": "在 B 站调用 BilibiliSponsorBlock，在 YouTube 调用原版 SponsorBlock；分类策略、启停状态与卡牌入口保持统一。",
+    "message": "在 YouTube 调用原版 SponsorBlock；分类策略、启停状态与卡牌入口保持统一。",
     "description": "src/features/global-library/GlobalLibraryWorkbench.tsx；text"
   },
   "cm_global_library_workbench_text_80": {
@@ -3787,7 +3787,7 @@
     "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
   },
   "cm_bilibili_capability_settings_board_text_49": {
-    "message": "一键三连提示",
+    "message": "互动提醒",
     "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
   },
   "cm_bilibili_capability_settings_board_text_50": {
@@ -3822,24 +3822,12 @@
     "message": "显示扣除片段后的时长",
     "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
   },
-  "cm_bilibili_capability_settings_board_text_58": {
-    "message": "拖动进度后继续跳过",
-    "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
-  },
-  "cm_bilibili_capability_settings_board_text_59": {
-    "message": "识别 B 站动态中的推广",
-    "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
-  },
-  "cm_bilibili_capability_settings_board_text_60": {
-    "message": "识别 B 站评论区推广",
-    "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
-  },
   "cm_bilibili_capability_settings_board_title_61": {
-    "message": "双平台运行",
+    "message": "YouTube 运行时",
     "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；title"
   },
   "cm_bilibili_capability_settings_board_text_62": {
-    "message": "分类策略、跳过提示和全局启停会同时应用到 BilibiliSponsorBlock 与 YouTube SponsorBlock；动态和评论识别仅属于 B 站运行时。",
+    "message": "分类策略、跳过提示和全局启停会同步应用到 YouTube SponsorBlock。",
     "description": "src/features/userscript-deck/BilibiliCapabilitySettingsBoard.tsx；text"
   },
   "cm_card_creation_preview_title_1": {
@@ -8279,7 +8267,7 @@
     "description": "src/bilibili-capabilities/registry.ts；label"
   },
   "cm_registry_description_23": {
-    "message": "在当前 B 站或 YouTube 视频开始、结束片段标记",
+    "message": "在当前 YouTube 视频开始、结束片段标记",
     "description": "src/bilibili-capabilities/registry.ts；description"
   },
   "cm_registry_label_24": {
@@ -8287,7 +8275,7 @@
     "description": "src/bilibili-capabilities/registry.ts；label"
   },
   "cm_registry_description_25": {
-    "message": "忽略本地缓存并重新读取当前平台的社区片段",
+    "message": "忽略本地缓存并重新读取 YouTube 的社区片段",
     "description": "src/bilibili-capabilities/registry.ts；description"
   },
   "cm_speech_recognition_settings_text_9": {
@@ -10233,7 +10221,7 @@
     "description": "src/hosts/extension/bilibili-capability-service.ts；error"
   },
   "cm_bilibili_capability_service_error_36": {
-    "message": "当前页面没有可操作的 B 站或 YouTube 视频。",
+    "message": "当前页面没有可操作的 YouTube 视频。",
     "description": "src/hosts/extension/bilibili-capability-service.ts；error"
   },
   "cm_bilibili_capability_service_error_37": {
@@ -13756,12 +13744,12 @@
     "description": "src/hosts/extension/gamepad-screen-keyboard.ts；text"
   },
   "cm_sync_vendor_settings_name_1": {
-    "message": "$VALUE_1$空降助手高级设置",
-    "description": "src/hosts/extension/sync-vendor-settings.ts；name; VALUE_1: runtimeId === 'bilibili' ? 'B 站' : 'YouTube'",
+    "message": "$VALUE_1$ SponsorBlock 高级设置",
+    "description": "src/hosts/extension/sync-vendor-settings.ts；name; VALUE_1: YouTube",
     "placeholders": {
       "VALUE_1": {
         "content": "$1",
-        "example": "runtimeId === 'bilibili' ? 'B 站' : 'YouTube'"
+        "example": "YouTube"
       }
     }
   },

@@ -1,5 +1,4 @@
 import type { ExtensionBackgroundApi } from './api';
-import { bilibiliSponsorPage } from './bilibili-sponsor-page';
 import {
   extensionContentHostUrl,
   extensionHostPermissionPattern,
@@ -85,7 +84,7 @@ function vendorPageHostInjections(url: string): readonly PageHostInjection[] {
   const page = new URL(url);
   const hostname = page.hostname.toLowerCase();
   if (hostname === 'bilibili.com' || hostname.endsWith('.bilibili.com')) {
-    const injections: PageHostInjection[] = [
+    return [
       {
         file: 'bilibili-capability-content.js',
         allFrames: false,
@@ -95,19 +94,6 @@ function vendorPageHostInjections(url: string): readonly PageHostInjection[] {
         allFrames: false,
       },
     ];
-    if (bilibiliSponsorPage(url)) {
-      injections.push(
-        {
-          file: 'vendor/bilibili/sponsor/runtime-adapter.js',
-          allFrames: true,
-        },
-        {
-          file: 'vendor/bilibili/sponsor/js/content.js',
-          allFrames: true,
-        },
-      );
-    }
-    return injections;
   }
   if (
     hostname === 'youtube.com' ||

@@ -60,7 +60,6 @@ const VENDOR_LOCALES = {
   lumno: ['vendor/lumno/runtime', ''],
   'cat-catch': ['vendor/cat-catch', ''],
   youtube: ['vendor/youtube/sponsor', 'sponsor_youtube_'],
-  bilibili: ['vendor/bilibili/sponsor', 'sponsor_bilibili_'],
 };
 
 export async function readVendorCatalogs(root) {

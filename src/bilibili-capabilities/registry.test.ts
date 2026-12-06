@@ -56,7 +56,7 @@ describe('B 站能力注册表', () => {
     expect(Object.keys(defaults.capabilities)).toEqual(BILIBILI_CAPABILITY_IDS);
   });
 
-  it('B 站显示完整套件，YouTube 只显示共享的 SponsorBlock 卡牌', () => {
+  it('B 站只显示 B 站套件，YouTube 只显示 YouTube SponsorBlock 卡牌', () => {
     const snapshots = readySnapshots();
 
     expect(
@@ -64,11 +64,7 @@ describe('B 站能力注册表', () => {
         snapshots,
         'https://www.bilibili.com/video/BV1xx411c7mD',
       ).map((card) => card.capabilityId),
-    ).toEqual([
-      'recommendation-control',
-      'danmaku-compression',
-      'segment-skipping',
-    ]);
+    ).toEqual(['recommendation-control', 'danmaku-compression']);
     expect(
       bilibiliCapabilityCardsForPage(
         snapshots,
@@ -107,11 +103,11 @@ describe('B 站能力注册表', () => {
         snapshots,
         'https://www.bilibili.com/',
       ).map((card) => card.capabilityId),
-    ).toEqual(['danmaku-compression', 'segment-skipping']);
+    ).toEqual(['danmaku-compression']);
     expect(bilibiliCapabilityCards(snapshots)).toHaveLength(3);
   });
 
-  it('注册表明确区分 B 站专属能力与双平台 SponsorBlock', () => {
+  it('注册表明确区分 B 站专属能力与 YouTube SponsorBlock', () => {
     expect(
       BILIBILI_CAPABILITIES.map(({ id, platforms, inactiveLabel }) => ({
         id,
@@ -131,7 +127,7 @@ describe('B 站能力注册表', () => {
       },
       {
         id: 'segment-skipping',
-        platforms: ['bilibili', 'youtube'],
+        platforms: ['youtube'],
         inactiveLabel: '等待视频',
       },
     ]);
@@ -175,5 +171,32 @@ describe('B 站能力注册表', () => {
     });
 
     expect(normalized.capabilities).not.toHaveProperty('retired-capability');
+  });
+
+  it('升级旧版片段跳过配置时保留有效项并剔除废弃字段', () => {
+    const defaults = defaultBilibiliCapabilitiesState();
+    const normalized = normalizeBilibiliCapabilitiesState({
+      ...defaults,
+      capabilities: {
+        ...defaults.capabilities,
+        'segment-skipping': {
+          id: 'segment-skipping',
+          enabled: false,
+          settings: {
+            ...defaults.capabilities['segment-skipping'].settings,
+            sponsor: 'manual',
+            legacyExtraFlag: true,
+          },
+        },
+      },
+    });
+
+    expect(normalized.capabilities['segment-skipping'].enabled).toBe(false);
+    expect(normalized.capabilities['segment-skipping'].settings.sponsor).toBe(
+      'manual',
+    );
+    expect(
+      normalized.capabilities['segment-skipping'].settings,
+    ).not.toHaveProperty('legacyExtraFlag');
   });
 });

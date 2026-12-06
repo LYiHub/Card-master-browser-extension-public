@@ -2,36 +2,6 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import { parse } from 'acorn';
 
-const SPONSOR_INLINE_INJECTOR =
-  't.injectScript=function(e){const t=document.createElement("script");t.id="sponsorblock-document-script",t.innerHTML=e;const n=document.head||document.documentElement,o=document.getElementById("sponsorblock-document-script");n&&!o&&n.appendChild(t)}';
-const SPONSOR_DISABLED_INLINE_INJECTOR = 't.injectScript=function(){}';
-const SPONSOR_SHADOW_STYLE_INJECTION =
-  'n.appendChild(Object.assign(document.createElement("link"),{rel:"stylesheet",href:chrome.runtime.getURL("content.css")})),(0,u.insertSBIconDefinition)(n)';
-const SPONSOR_GUARDED_SHADOW_STYLE_INJECTION =
-  'n&&(n.appendChild(Object.assign(document.createElement("link"),{rel:"stylesheet",href:chrome.runtime.getURL("content.css")})),(0,u.insertSBIconDefinition)(n))';
-const SPONSOR_DYNAMIC_MUTATION_LOOKUP =
-  'const e=o.addedNodes[0].querySelector(".bili-dyn-item"),t=e.__vue__;';
-const SPONSOR_GUARDED_DYNAMIC_MUTATION_LOOKUP =
-  'const e=o.addedNodes[0]instanceof Element?(o.addedNodes[0].matches(".bili-dyn-item")?o.addedNodes[0]:o.addedNodes[0].querySelector(".bili-dyn-item")):null,t=null==e?void 0:e.__vue__;';
-const SPONSOR_DYNAMIC_PAGE_MATCH =
-  '(window.location.href.includes("t.bilibili.com")||window.location.href.includes("space.bilibili.com"))&&';
-const SPONSOR_SCOPED_DYNAMIC_PAGE_MATCH =
-  '("t.bilibili.com"===window.location.hostname||"space.bilibili.com"===window.location.hostname&&/^\\/\\d+\\/dynamic(?:\\/|$)/.test(window.location.pathname))&&';
-const SPONSOR_COMMENT_LISTENER_START =
-  't.CommentListener=function(){return o(this,void 0,void 0,function*(){let e;';
-const SPONSOR_SCOPED_COMMENT_LISTENER_START =
-  't.CommentListener=function(){return o(this,void 0,void 0,function*(){if(c.PageType.Channel===(0,l.getPageType)()&&!/^\\/\\d+\\/dynamic(?:\\/|$)/.test(window.location.pathname))return;let e;';
-const SPONSOR_CATEGORY_TOOLTIP_TIMEOUT =
-  '.catch(()=>{console.warn("等待查找category tooltip 挂载点时超时")})';
-const SPONSOR_OPTIONAL_TOOLTIP_TIMEOUT = '.catch(()=>{})';
-const SPONSOR_DELAYED_PAGE_READY_FALLBACK =
-  'setTimeout(()=>{n||("complete"===document.readyState?o("fallback: readyState already complete after 30000ms"):window.addEventListener("load",()=>{setTimeout(()=>o("fallback: window.load + 2s delay"),2e3)},{once:!0}))},3e4)';
-const SPONSOR_RELOAD_SAFE_PAGE_READY_FALLBACK =
-  '"complete"===document.readyState?queueMicrotask(()=>o("fallback: readyState already complete")):window.addEventListener("load",()=>{setTimeout(()=>o("fallback: window.load + 2s delay"),2e3)},{once:!0})';
-const SPONSOR_INFO_MENU_MOUNT =
-  'document.querySelector("#danmukuBox").prepend(e)';
-const SPONSOR_SAFE_INFO_MENU_MOUNT =
-  '(document.querySelector("#danmukuBox")||document.querySelector(".bpx-player-container")||document.body||document.documentElement).prepend(e)';
 const YOUTUBE_CATEGORY_PILL_TITLE_WAIT =
   'let e=yield(0,u.waitFor)(()=>(0,c.getYouTubeTitleNode)());';
 const YOUTUBE_OPTIONAL_CATEGORY_PILL_TITLE_WAIT =
@@ -146,57 +116,6 @@ export function replaceRequired(source, current, next, description) {
   return source.replaceAll(current, next);
 }
 
-export function patchSponsorContentRuntime(source) {
-  let patched = replaceRequired(
-    source,
-    SPONSOR_DYNAMIC_MUTATION_LOOKUP,
-    SPONSOR_GUARDED_DYNAMIC_MUTATION_LOOKUP,
-    'SponsorBlock embedded dynamic-page mutation lookup',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_DYNAMIC_PAGE_MATCH,
-    SPONSOR_SCOPED_DYNAMIC_PAGE_MATCH,
-    'SponsorBlock embedded dynamic page scope',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_INLINE_INJECTOR,
-    SPONSOR_DISABLED_INLINE_INJECTOR,
-    'SponsorBlock inline page-script injector',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_CATEGORY_TOOLTIP_TIMEOUT,
-    SPONSOR_OPTIONAL_TOOLTIP_TIMEOUT,
-    'SponsorBlock optional category tooltip timeout',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_COMMENT_LISTENER_START,
-    SPONSOR_SCOPED_COMMENT_LISTENER_START,
-    'SponsorBlock comment listener page scope',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_SHADOW_STYLE_INJECTION,
-    SPONSOR_GUARDED_SHADOW_STYLE_INJECTION,
-    'SponsorBlock shadow-root stylesheet injection',
-  );
-  patched = replaceRequired(
-    patched,
-    SPONSOR_INFO_MENU_MOUNT,
-    SPONSOR_SAFE_INFO_MENU_MOUNT,
-    'SponsorBlock info popup mount fallback',
-  );
-  return replaceRequired(
-    patched,
-    SPONSOR_DELAYED_PAGE_READY_FALLBACK,
-    SPONSOR_RELOAD_SAFE_PAGE_READY_FALLBACK,
-    'SponsorBlock reload page-ready fallback',
-  );
-}
-
 export function patchYouTubeSponsorContentRuntime(source) {
   let patched = replaceRequired(
     source,
@@ -262,20 +181,6 @@ export function patchYouTubeSponsorDocumentRuntime(source) {
   );
 }
 
-export function patchSponsorDocumentRuntime(source) {
-  return replaceRequired(
-    replaceRequired(
-      source,
-      SPONSOR_DYNAMIC_MUTATION_LOOKUP,
-      SPONSOR_GUARDED_DYNAMIC_MUTATION_LOOKUP,
-      'SponsorBlock dynamic-page mutation lookup',
-    ),
-    SPONSOR_DYNAMIC_PAGE_MATCH,
-    SPONSOR_SCOPED_DYNAMIC_PAGE_MATCH,
-    'SponsorBlock dynamic page scope',
-  );
-}
-
 export function patchPakkuContentRuntime(source) {
   const patched = replaceRequired(
     replaceRequired(
@@ -319,7 +224,7 @@ export function patchSponsorBackgroundRuntime(source) {
 
 export function rewriteSponsorRuntimePaths(
   source,
-  sponsorPrefix = 'vendor/bilibili/sponsor',
+  sponsorPrefix = 'vendor/youtube/sponsor',
 ) {
   const pathPrefixes = [
     ['./js/', `${sponsorPrefix}/js/`],
@@ -363,7 +268,7 @@ function sponsorRuntimeRoot(runtimeId) {
   return `globalThis.__cardMasterSponsorRuntimes.${runtimeId}`;
 }
 
-export function rewriteSponsorStorageAccess(source, runtimeId = 'bilibili') {
+export function rewriteSponsorStorageAccess(source, runtimeId = 'youtube') {
   const runtimeRoot = sponsorRuntimeRoot(runtimeId);
   return source
     .replaceAll(SPONSOR_STORAGE_LOCAL, `${runtimeRoot}.storage.local`)
@@ -371,7 +276,7 @@ export function rewriteSponsorStorageAccess(source, runtimeId = 'bilibili') {
     .replaceAll(SPONSOR_STORAGE_CHANGED, `${runtimeRoot}.storage.onChanged`);
 }
 
-export function rewriteSponsorAssetAccess(source, runtimeId = 'bilibili') {
+export function rewriteSponsorAssetAccess(source, runtimeId = 'youtube') {
   const assetAdapterGetUrl = `${sponsorRuntimeRoot(runtimeId)}.runtime.getURL(`;
   return SPONSOR_RUNTIME_GET_URLS.reduce(
     (rewritten, getUrl) => rewritten.replaceAll(getUrl, assetAdapterGetUrl),
@@ -379,7 +284,7 @@ export function rewriteSponsorAssetAccess(source, runtimeId = 'bilibili') {
   );
 }
 
-export function rewriteSponsorRuntimeAccess(source, runtimeId = 'bilibili') {
+export function rewriteSponsorRuntimeAccess(source, runtimeId = 'youtube') {
   const runtimeRoot = sponsorRuntimeRoot(runtimeId);
   let rewritten = source;
   for (const member of SPONSOR_RUNTIME_SCOPED_MEMBERS) {
@@ -433,7 +338,7 @@ function isDirectSponsorIconPath(value) {
   return /^(?:\.{0,2}\/)*icons\//.test(value);
 }
 
-export function rewriteSponsorDirectIconAccess(source, runtimeId = 'bilibili') {
+export function rewriteSponsorDirectIconAccess(source, runtimeId = 'youtube') {
   const assetAdapterGetUrl = `${sponsorRuntimeRoot(runtimeId)}.runtime.getURL(`;
   const syntax = parse(source, {
     ecmaVersion: 'latest',
@@ -494,7 +399,7 @@ export function composeSponsorBackground(
   platformBackground,
   runtimeAdapter,
   sponsorBackground,
-  runtimeId = 'bilibili',
+  runtimeId = 'youtube',
 ) {
   return `${platformBackground}
 /* ${runtimeId} SponsorBlock runtime bridge */
@@ -541,10 +446,10 @@ export function injectSponsorStorageAdapter(html, adapterPath, popup = false) {
 export async function prepareSponsorVendorAssets(
   sponsorRoot,
   {
-    runtimeId = 'bilibili',
+    runtimeId = 'youtube',
     sponsorPrefix = `vendor/${runtimeId}/sponsor`,
-    patchContent = runtimeId === 'bilibili',
-    patchDocument = runtimeId === 'bilibili',
+    patchContent = true,
+    patchDocument = true,
     patchBackground = true,
   } = {},
 ) {
@@ -557,24 +462,10 @@ export async function prepareSponsorVendorAssets(
     const sponsorPath = relative(sponsorRoot, path);
     if (sponsorPath === 'runtime-adapter.js') continue;
     let source = await readFile(path, 'utf8');
-    if (runtimeId === 'bilibili' && sponsorPath === 'js/popup.js') {
-      source = replaceRequired(
-        source,
-        'let s=window===window.top;window.addEventListener("message",',
-        'let s=window===window.top;globalThis.__cardMasterBilibiliPopupParent(',
-        'Bilibili embedded popup parent listener',
-      );
-    }
     if (sponsorPath === 'js/content.js' && patchContent) {
-      source =
-        runtimeId === 'youtube'
-          ? patchYouTubeSponsorContentRuntime(source)
-          : patchSponsorContentRuntime(source);
+      source = patchYouTubeSponsorContentRuntime(source);
     } else if (sponsorPath === 'js/document.js' && patchDocument) {
-      source =
-        runtimeId === 'youtube'
-          ? patchYouTubeSponsorDocumentRuntime(source)
-          : patchSponsorDocumentRuntime(source);
+      source = patchYouTubeSponsorDocumentRuntime(source);
     } else if (sponsorPath === 'js/background.js' && patchBackground) {
       source = patchSponsorBackgroundRuntime(source);
     }

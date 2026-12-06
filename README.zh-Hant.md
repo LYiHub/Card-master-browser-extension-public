@@ -17,7 +17,7 @@
 
   <p>
     <a href="https://github.com/LYiHub/Card-master-browser-extension-public/releases/latest">
-      <img src="https://img.shields.io/badge/version-0.3.5-7c3aed?style=flat-square" alt="版本 0.3.5" />
+      <img src="https://img.shields.io/badge/version-0.3.6-7c3aed?style=flat-square" alt="版本 0.3.6" />
     </a>
     <a href="./LICENSE">
       <img src="https://img.shields.io/badge/license-GPL--3.0--only-22c55e?style=flat-square" alt="GPL-3.0-only" />
@@ -61,7 +61,7 @@
 - 🌙 **暗夜降臨** — 重新調整頁面明暗 · 新安裝時預設停用
 - 🐉 **時光飛龍** — 統一調整網頁影音播放速度
 - 🐑 **順手牽羊** — 尋找並取得頁面媒體 · *Chromium / Firefox*，新安裝時預設停用
-- 🎬 **影片增強** — 流量探險家、合成大彈幕、緋紅空降，以及 B 站 / YouTube SponsorBlock
+- 🎬 **影片增強** — 流量探險家、合成大彈幕、緋紅空降（YouTube SponsorBlock）
 - 🎮 **科樂美秘技** — 滑鼠、鍵盤、手把一套操作；包含螢幕鍵盤、拼音與語音輸入
 - ☁️ **WebDAV 同步** — 在「設定 → 資料管理 → 跨裝置同步」連接自己的服務，同步腳本、卡牌與擴充功能設定，支援合併預覽、衝突選擇與歷史版本還原。
 
@@ -183,7 +183,6 @@ pnpm extension:package --platform=all
 - **Bilibili 與 YouTube**：
   [TabulaBili](https://github.com/tjsky/TabulaBili)、
   [pakku.js](https://github.com/xmcp/pakku.js)、
-  [BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock)、
   [SponsorBlock](https://github.com/ajayyy/SponsorBlock)、
   [BiliKit](https://github.com/shiinayane/BiliKit)、
   [Bilibili Favorites Fix](https://github.com/crnkv/bilibili-favorites-fix-cerenkov-mod)、

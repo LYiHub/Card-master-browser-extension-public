@@ -93,7 +93,6 @@ describe('extension page host refresh', () => {
       ([injection]) => injection.files?.[0],
     );
     expect(files).not.toContain('vendor/youtube/sponsor/js/content.js');
-    expect(files).not.toContain('vendor/bilibili/sponsor/js/content.js');
     expect(files).not.toContain(
       'vendor/bilibili/pakku/generated/content_script.js',
     );
@@ -140,18 +139,18 @@ describe('extension page host refresh', () => {
     ).toBe(true);
   });
 
-  it('只在 B 站播放器页注入赞助脚本', async () => {
+  it('只在 YouTube 页面注入 SponsorBlock 脚本，不在 B 站视频页注入', async () => {
     const executeScript = vi.fn().mockResolvedValue([]);
     const api = {
       tabs: {
         query: vi.fn().mockResolvedValue([
           {
             id: 23,
-            url: 'https://space.bilibili.com/0/favlist?fid=0',
+            url: 'https://www.bilibili.com/video/BV1xx411c7mD/',
           },
           {
             id: 24,
-            url: 'https://www.bilibili.com/video/BV1xx411c7mD/',
+            url: 'https://www.youtube.com/watch?v=video-id',
           },
         ]),
       },
@@ -167,8 +166,10 @@ describe('extension page host refresh', () => {
       executeScript.mock.calls
         .filter(([injection]) => injection.target.tabId === tabId)
         .map(([injection]) => injection.files?.[0]);
-    expect(filesFor(23)).not.toContain('vendor/bilibili/sponsor/js/content.js');
-    expect(filesFor(24)).toContain('vendor/bilibili/sponsor/js/content.js');
+    expect(filesFor(23).some((file) => file?.includes('/sponsor/'))).toBe(
+      false,
+    );
+    expect(filesFor(24)).toContain('vendor/youtube/sponsor/js/content.js');
   });
 
   it('页面拒绝访问后停止同一页面的后续注入', async () => {

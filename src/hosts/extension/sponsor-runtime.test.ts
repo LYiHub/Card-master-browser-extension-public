@@ -45,10 +45,17 @@ describe('Sponsor runtime protocol', () => {
     expect(
       isSponsorRuntimeMessage({
         type: SPONSOR_RUNTIME_MESSAGE,
-        runtimeId: 'bilibili',
+        runtimeId: 'youtube',
         payload: { message: 'refreshSegments' },
       }),
     ).toBe(true);
+    expect(
+      isSponsorRuntimeMessage({
+        type: SPONSOR_RUNTIME_MESSAGE,
+        runtimeId: 'unknown',
+        payload: { message: 'refreshSegments' },
+      }),
+    ).toBe(false);
     expect(
       isSponsorStorageChangedMessage({
         type: SPONSOR_STORAGE_CHANGED,
@@ -60,7 +67,7 @@ describe('Sponsor runtime protocol', () => {
     expect(
       isSponsorStorageChangedMessage({
         type: SPONSOR_STORAGE_CHANGED,
-        runtimeId: 'bilibili',
+        runtimeId: 'youtube',
         areaName: 'session',
         changes: {},
       }),

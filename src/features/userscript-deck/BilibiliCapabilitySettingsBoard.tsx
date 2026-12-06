@@ -618,18 +618,6 @@ export function BilibiliCapabilitySettingsBoard({
                     'showTimeWithSkips',
                     t('cm_bilibili_capability_settings_board_text_57'),
                   ],
-                  [
-                    'skipOnSeek',
-                    t('cm_bilibili_capability_settings_board_text_58'),
-                  ],
-                  [
-                    'dynamicSponsorBlock',
-                    t('cm_bilibili_capability_settings_board_text_59'),
-                  ],
-                  [
-                    'commentSponsorBlock',
-                    t('cm_bilibili_capability_settings_board_text_60'),
-                  ],
                 ] as const
               ).map(([key, label]) => (
                 <UiToggle

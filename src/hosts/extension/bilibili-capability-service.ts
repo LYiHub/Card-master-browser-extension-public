@@ -44,10 +44,6 @@ type PakkuBypassVideo = {
   routeIdentity: string;
 };
 
-type SponsorVideoIdentityResponse = {
-  videoID?: unknown;
-};
-
 const PAKKU_DEFAULT_CONFIG = {
   _LAST_UPDATE_TIME: 0,
   _CONFIG_VER: 5,
@@ -231,11 +227,9 @@ function snapshots(
                 {
                   label: t('cm_bilibili_capability_service_label_18'),
                   value:
-                    sponsorPlatform === 'bilibili'
-                      ? 'BilibiliSponsorBlock'
-                      : sponsorPlatform === 'youtube'
-                        ? 'SponsorBlock'
-                        : t('cm_bilibili_capability_service_text_19'),
+                    sponsorPlatform === 'youtube'
+                      ? 'SponsorBlock'
+                      : t('cm_bilibili_capability_service_text_19'),
                 },
                 {
                   label: t('cm_bilibili_capability_service_label_20'),
@@ -279,18 +273,10 @@ function snapshots(
   });
 }
 
-function sponsorVideoIdentity(value: unknown) {
-  if (typeof value !== 'string') return null;
-  const match = value.match(/^(BV[\da-z]+|av\d+)\+(\d+)$/i);
-  return match ? `video:${match[1].toLowerCase()}:cid:${match[2]}` : null;
-}
-
-export function bilibiliVideoIdentity(url: string, reportedVideoId?: unknown) {
+export function bilibiliVideoIdentity(url: string) {
   try {
     const parsed = new URL(url);
     if (!isBilibiliPage(parsed.href)) return null;
-    const reported = sponsorVideoIdentity(reportedVideoId);
-    if (reported) return reported;
     const video = parsed.pathname.match(/^\/video\/(BV[\da-z]+|av\d+)/i);
     if (video) {
       return `video:${video[1].toLowerCase()}:p:${parsed.searchParams.get('p') ?? '1'}`;
@@ -353,19 +339,12 @@ export class BilibiliCapabilityService {
     return Boolean(bypassedVideo);
   }
 
-  private async currentVideoIdentity(context: BilibiliPageContext) {
+  private currentVideoIdentity(context: BilibiliPageContext) {
     const routeIdentity = bilibiliVideoIdentity(context.url);
     if (!routeIdentity) return null;
-    const response = await this.api.tabs
-      .sendMessage(context.tabId, { message: 'getVideoID' })
-      .catch(() => undefined);
     return {
       routeIdentity,
-      mediaIdentity:
-        bilibiliVideoIdentity(
-          context.url,
-          (response as SponsorVideoIdentityResponse | undefined)?.videoID,
-        ) ?? routeIdentity,
+      mediaIdentity: routeIdentity,
     };
   }
 
@@ -445,7 +424,7 @@ export class BilibiliCapabilityService {
     const bypassed = this.pakkuBypassVideos.has(context.tabId)
       ? this.danmakuBypassed(
           context,
-          (await this.currentVideoIdentity(context))?.mediaIdentity,
+          this.currentVideoIdentity(context)?.mediaIdentity,
         )
       : false;
     return {
@@ -521,20 +500,6 @@ export class BilibiliCapabilityService {
       showTimeWithSkips: segmentSettings.showTimeWithSkips,
     };
     await Promise.all([
-      this.sponsorStorage.set('bilibili', 'sync', {
-        ...commonSponsorSettings,
-        skipOnSeekToSegment: segmentSettings.skipOnSeek,
-        dynamicAndCommentSponsorBlocker:
-          sponsor.enabled && segmentSettings.dynamicSponsorBlock,
-        commentSponsorBlock:
-          sponsor.enabled && segmentSettings.commentSponsorBlock,
-        categorySelections: [
-          ...managedCategorySelections,
-          { name: 'padding', option: 2 },
-          { name: 'poi_highlight', option: 1 },
-          { name: 'exclusive_access', option: 0 },
-        ],
-      }),
       this.sponsorStorage.set('youtube', 'sync', {
         ...commonSponsorSettings,
         categorySelections: [
@@ -946,7 +911,7 @@ export class BilibiliCapabilityService {
     if (id === 'danmaku-compression') {
       await this.requireEnabled(id);
       if (command === 'restore') {
-        const identity = await this.currentVideoIdentity(context);
+        const identity = this.currentVideoIdentity(context);
         if (!identity) {
           throw new Error(t('cm_bilibili_capability_service_error_33'));
         }

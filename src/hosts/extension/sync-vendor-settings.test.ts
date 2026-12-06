@@ -70,7 +70,7 @@ describe('WebDAV storage ownership and vendor credentials', () => {
   });
 
   it('moves existing vendor preferences locally and exports neither credentials nor entitlements', async () => {
-    const key = sponsorStorageNamespaceKey('bilibili', 'sync');
+    const key = sponsorStorageNamespaceKey('youtube', 'sync');
     const local = area();
     const sync = area({
       [key]: {
@@ -102,12 +102,12 @@ describe('WebDAV storage ownership and vendor credentials', () => {
     );
     expect(JSON.stringify(exported)).not.toContain('private-');
     expect(JSON.stringify(exported)).not.toContain('isVip');
-    expect(exported['sponsor-bilibili']).toEqual({ darkMode: true });
-    const adapter = adapters.find((item) => item.key === 'sponsor-bilibili');
+    expect(exported['sponsor-youtube']).toEqual({ darkMode: true });
+    const adapter = adapters.find((item) => item.key === 'sponsor-youtube');
     if (!adapter) throw new Error('Missing adapter');
     await adapter.apply(
       { darkMode: false },
-      exported['sponsor-bilibili'] as Json,
+      exported['sponsor-youtube'] as Json,
     );
     expect(local.values[key]).toMatchObject({
       darkMode: false,

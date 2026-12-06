@@ -148,7 +148,7 @@ describe('B 站能力服务', () => {
     expect(harness.session.values.GLOBAL_SWITCH).toBe(true);
     expect(
       (
-        harness.sync.values['sponsor-runtime.bilibili.sync.v1'] as Record<
+        harness.sync.values['sponsor-runtime.youtube.sync.v1'] as Record<
           string,
           unknown
         >
@@ -313,7 +313,7 @@ describe('B 站能力服务', () => {
     const harness = serviceHarness();
     const initial = await harness.service.read({
       tabId: 9,
-      url: 'https://www.bilibili.com/video/BV1xx411c7mD',
+      url: 'https://www.youtube.com/watch?v=video',
     });
     const stored = initial.state.capabilities['segment-skipping'];
     const capability = {
@@ -326,23 +326,9 @@ describe('B 站能力服务', () => {
 
     await harness.service.saveSettings(capability, {
       tabId: 9,
-      url: 'https://www.bilibili.com/video/BV1xx411c7mD',
+      url: 'https://www.youtube.com/watch?v=video',
     });
 
-    expect(
-      (
-        harness.sync.values['sponsor-runtime.bilibili.sync.v1'] as Record<
-          string,
-          unknown
-        >
-      ).categorySelections,
-    ).toEqual(
-      expect.arrayContaining([
-        { name: 'sponsor', option: -1 },
-        { name: 'preview', option: 0 },
-        { name: 'outro', option: 2 },
-      ]),
-    );
     expect(
       (
         harness.sync.values['sponsor-runtime.youtube.sync.v1'] as Record<
@@ -440,7 +426,7 @@ describe('B 站能力服务', () => {
     );
   });
 
-  it('拒绝在非视频页面执行 SponsorBlock 片段指令', async () => {
+  it('拒绝在非 YouTube 视频页面执行 SponsorBlock 片段指令', async () => {
     const harness = serviceHarness();
     const context = {
       tabId: 9,
@@ -450,7 +436,13 @@ describe('B 站能力服务', () => {
 
     await expect(
       harness.service.execute('segment-skipping', 'refresh-segments', context),
-    ).rejects.toThrow('当前页面没有可操作的 B 站或 YouTube 视频');
+    ).rejects.toThrow('当前页面没有可操作的 YouTube 视频');
+    await expect(
+      harness.service.execute('segment-skipping', 'refresh-segments', {
+        tabId: 9,
+        url: 'https://www.bilibili.com/video/BV1xx411c7mD',
+      }),
+    ).rejects.toThrow('当前页面没有可操作的 YouTube 视频');
   });
 
   it('保存算法参数时不会覆盖右上角管理的全局启停状态', async () => {
@@ -504,9 +496,6 @@ describe('B 站能力服务', () => {
 
   it('只为当前视频临时恢复原弹幕，切换视频后自动恢复降噪', async () => {
     const harness = serviceHarness();
-    harness.sendMessage.mockResolvedValueOnce({
-      videoID: 'BV1xx411c7mD+987654321',
-    });
     const context = {
       tabId: 9,
       url: 'https://www.bilibili.com/video/BV1xx411c7mD',
@@ -570,31 +559,22 @@ describe('B 站能力服务', () => {
     expect(
       bilibiliVideoIdentity('https://www.bilibili.com/bangumi/play/ep123'),
     ).toBe('bangumi:ep123');
-    expect(
-      bilibiliVideoIdentity(
-        'https://www.bilibili.com/video/BV1xx411c7mD?p=2',
-        'BV1xx411c7mD+987654321',
-      ),
-    ).toBe('video:bv1xx411c7md:cid:987654321');
     expect(bilibiliVideoIdentity('https://www.bilibili.com/')).toBeNull();
   });
 
-  it('同一路由切换 CID 后自动清除当前视频的临时原弹幕旁路', async () => {
+  it('切换分P后自动清除当前视频的临时原弹幕旁路', async () => {
     const harness = serviceHarness();
-    const context = {
+    const firstPart = {
       tabId: 9,
-      url: 'https://www.bilibili.com/video/BV1xx411c7mD',
+      url: 'https://www.bilibili.com/video/BV1xx411c7mD?p=1',
     };
-    harness.sendMessage.mockResolvedValueOnce({
-      videoID: 'BV1xx411c7mD+111',
-    });
-    await harness.service.read(context);
-    await harness.service.execute('danmaku-compression', 'restore', context);
-    harness.sendMessage.mockResolvedValueOnce({
-      videoID: 'BV1xx411c7mD+222',
-    });
+    await harness.service.read(firstPart);
+    await harness.service.execute('danmaku-compression', 'restore', firstPart);
 
-    const result = await harness.service.read(context);
+    const result = await harness.service.read({
+      tabId: 9,
+      url: 'https://www.bilibili.com/video/BV1xx411c7mD?p=2',
+    });
 
     expect(
       result.snapshots.find(

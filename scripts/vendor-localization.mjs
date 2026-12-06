@@ -81,10 +81,7 @@ export async function prepareVendorPageLanguages(output) {
       }
     }
   }
-  for (const directory of [
-    'vendor/bilibili/sponsor',
-    'vendor/youtube/sponsor',
-  ]) {
+  for (const directory of ['vendor/youtube/sponsor']) {
     await visit(resolve(output, directory)).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
     });

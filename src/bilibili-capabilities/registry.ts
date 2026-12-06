@@ -5,7 +5,7 @@ import type {
   BilibiliCapabilityCommand,
   BilibiliCapabilityId,
   BilibiliCapabilitySnapshot,
-  SponsorPlatform,
+  CapabilityPlatform,
 } from './domain/types';
 import { capabilityPlatformForPage } from './domain/types';
 
@@ -14,7 +14,7 @@ export type BilibiliCapabilityDefinition = {
   title: string;
   description: string;
   mediaId: PresetCardVariant;
-  platforms: readonly SponsorPlatform[];
+  platforms: readonly CapabilityPlatform[];
   inactiveLabel: string;
   commands: readonly {
     id: BilibiliCapabilityCommand;
@@ -119,7 +119,7 @@ export const BILIBILI_CAPABILITIES: readonly BilibiliCapabilityDefinition[] = [
       return t('cm_registry_description_20');
     },
     mediaId: '07-bilibili-segments',
-    platforms: ['bilibili', 'youtube'],
+    platforms: ['youtube'],
     get inactiveLabel() {
       return t('cm_registry_inactive_label_21');
     },

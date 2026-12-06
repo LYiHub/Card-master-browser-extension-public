@@ -8,9 +8,9 @@ import {
 } from './localization.mjs';
 
 describe('localization catalogs', () => {
-  it('validates all four paired vendor catalogs and their placeholders', async () => {
+  it('validates all three paired vendor catalogs and their placeholders', async () => {
     const catalogs = await readVendorCatalogs(process.cwd());
-    expect(Object.keys(catalogs)).toHaveLength(4);
+    expect(Object.keys(catalogs)).toHaveLength(3);
     expect(catalogs['cat-catch'].zh_TW.catCatch.message).toBe('順手牽羊');
   });
   it('validates the complete paired application catalogs', async () => {
